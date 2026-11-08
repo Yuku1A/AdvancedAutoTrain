@@ -48,7 +48,7 @@ public class CommandTrainPreset implements CommandExecutor, TabCompleter {
     private void listView(CommandSender sender, List<Map.Entry<String, TrainPreset>> list,
                           String pageIndex, int maxPage) {
         // UI
-        sender.sendMessage("----- TrainPreset List Page " + pageIndex + " of " + (maxPage + 1) + " -----");
+        sender.sendMessage("----- TrainPreset List Page " + pageIndex + " of " + maxPage + " -----");
         sender.sendMessage("(trainname) (cstationlist) (route) (tag)");
 
         // 情報を表示

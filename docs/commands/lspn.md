@@ -1,6 +1,6 @@
 # lspnコマンド
 
-### `lspn register <listname> <savedtrainname> <time>`
+### `lspn register <listname> <trainname> <time>`
 LSpawn看板からスポーンする列車とそのタイミングを登録する
 \<listname>はリストの名前、\<savedtrainname>は列車を保存名、\<time>はOPTimer内の時刻
 

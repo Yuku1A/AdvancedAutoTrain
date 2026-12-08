@@ -55,7 +55,7 @@ public class TrainRecordList implements ConfigurationSerializable {
      * リストの途中の項目をずらすと<br>
      * 最後の項目まで連動して同じだけずれる
      * @param index asList()で得られるリストにおけるインデックス
-     * @param addendTime ずらす時間(プラスでもマイナスでもいい)
+     * @param addendTime ずらす時間(プラスでもマイナスでもいい)、ミリ秒単位
      */
     public void timeModify(int index, long addendTime) {
         // indexから終わりの部分までを作り直して入れ替える

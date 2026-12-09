@@ -60,38 +60,46 @@ public class DataUpgraderV2 {
 
         var savedTrainNameMap = new HashMap<String, String>();
         // spawnListからsavedTrainNameの設定を取り出してついでに消す
-        for (var spawnListKey : spawnListMap.keySet()) {
-            plugin.getLogger().log(Level.INFO, "Converting LSpawnList: " + spawnListKey);
-            var spawnList = spawnListMap.get(spawnListKey);
-            for (var schedSpawnRaw : UpgradeUtils.<List<Map<String, String>>>cast(spawnList.get("list"))) {
-                var spawnTrainName = schedSpawnRaw.get("spawnTrainName");
-                var savedTrainName = schedSpawnRaw.get("savedTrainName");
-                var previousSavedTrainName = savedTrainNameMap.put(spawnTrainName, savedTrainName);
-                schedSpawnRaw.remove("savedTrainName");
+        if (spawnListMap != null) {
+            for (var spawnListKey : spawnListMap.keySet()) {
+                plugin.getLogger().log(Level.INFO, "Converting LSpawnList: " + spawnListKey);
+                var spawnList = spawnListMap.get(spawnListKey);
+                for (var schedSpawnRaw : UpgradeUtils.<List<Map<String, String>>>cast(spawnList.get("list"))) {
+                    var spawnTrainName = schedSpawnRaw.get("spawnTrainName");
+                    var savedTrainName = schedSpawnRaw.get("savedTrainName");
+                    var previousSavedTrainName = savedTrainNameMap.put(spawnTrainName, savedTrainName);
+                    schedSpawnRaw.remove("savedTrainName");
 
-                if (previousSavedTrainName != null && !savedTrainName.equals(previousSavedTrainName)) {
-                    // 以前と違うspawnTrainNameとsavedTrainNameの組み合わせ
-                    plugin.getLogger().log(Level.INFO,
-                        spawnTrainName + " が使用するsavedTrainを一つに特定できませんでした。" +
-                        "手動での再設定が必要です。"
-                    );
+                    if (previousSavedTrainName != null && !savedTrainName.equals(previousSavedTrainName)) {
+                        // 以前と違うspawnTrainNameとsavedTrainNameの組み合わせ
+                        plugin.getLogger().log(Level.INFO,
+                            spawnTrainName + " が使用するsavedTrainを一つに特定できませんでした。" +
+                                "手動での再設定が必要です。"
+                        );
+                    }
                 }
             }
         }
 
-        for (var trainPresetKey : trainPresetMap.keySet()) {
-            plugin.getLogger().log(Level.INFO, "Converting TrainPreset: " + trainPresetKey);
-            var trainPreset = trainPresetMap.get(trainPresetKey);
-            var savedTrainName = savedTrainNameMap.get(trainPresetKey);
-            trainPreset.put("savedTrainName", savedTrainName);
+        if (trainPresetMap != null) {
+            for (var trainPresetKey : trainPresetMap.keySet()) {
+                plugin.getLogger().log(Level.INFO, "Converting TrainPreset: " + trainPresetKey);
+                var trainPreset = trainPresetMap.get(trainPresetKey);
+                var savedTrainName = savedTrainNameMap.get(trainPresetKey);
+                trainPreset.put("savedTrainName", savedTrainName);
+            }
         }
 
         try (
             final var spawnListFileStream = new FileWriter(spawnListFile, StandardCharsets.UTF_8);
             final var trainPresetFileStream = new FileWriter(trainPresetFile, StandardCharsets.UTF_8)
         ) {
-            yamlLoader.dump(spawnListMap, spawnListFileStream);
-            yamlLoader.dump(trainPresetMap, trainPresetFileStream);
+            if (spawnListMap != null) {
+                yamlLoader.dump(spawnListMap, spawnListFileStream);
+            }
+            if (trainPresetMap != null) {
+                yamlLoader.dump(trainPresetMap, trainPresetFileStream);
+            }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

@@ -87,7 +87,7 @@ public class CommandTrainArrivalSign implements CommandExecutor, TabCompleter {
                 var internalname = train.lSpawn().getSpawnTrainName();
 
                 // 登録
-                station.arrivalList().add(new ScheduledSign(arrivetime, displayname, traindescription, internalname));
+                station.arrivalList().add(new ScheduledSign(arrivetime, displayname, traindescription, internalname, station.trainRecordIndex()));
             }
         }
 
@@ -218,7 +218,11 @@ public class CommandTrainArrivalSign implements CommandExecutor, TabCompleter {
             var stationdatalist = new ArrayList<AutoSetStationData>();
             // TrainRecordEntryごと
             // 駅ごとに処理
-            for (var recordentry : trec.asList()) {
+            final var trecList = trec.asList();
+            for (var trainRecordIndex = 0; trainRecordIndex < trecList.size(); trainRecordIndex++) {
+                // indexが必要
+                final var recordentry = trecList.get(trainRecordIndex);
+
                 var entryTrainRecord = recordentry.getTrainRecord();
                 // cstation_leaveさえあればいい
                 if (!entryTrainRecord.getActionType().equals("cstation_leave"))
@@ -259,7 +263,7 @@ public class CommandTrainArrivalSign implements CommandExecutor, TabCompleter {
                 }
 
                 // リストに追加
-                var stationdata = new AutoSetStationData(recordentry, arrivalSignEntry, arrivalList, entryTrainRecordSignName);
+                var stationdata = new AutoSetStationData(recordentry, arrivalSignEntry, arrivalList, entryTrainRecordSignName, trainRecordIndex);
 
                 stationdatalist.add(stationdata);
                 if (!stationlist.contains(arrivalList))

@@ -7,5 +7,6 @@ public record AutoSetStationData (
     TrainRecordEntry recordEntry,
     ArrivalSignEntry arrivalSignEntry,
     ScheduledSignSet arrivalList,
-    String stationName
+    String stationName,
+    int trainRecordIndex
 ) { }

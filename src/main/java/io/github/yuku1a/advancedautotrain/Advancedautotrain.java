@@ -1,6 +1,6 @@
 package io.github.yuku1a.advancedautotrain;
 
-import io.github.yuku1a.advancedautotrain.arrivallist.CStationLeaveListener;
+import io.github.yuku1a.advancedautotrain.arrivallist.ArrivalListExecutor;
 import io.github.yuku1a.advancedautotrain.arrivallist.CommandArrivalList;
 import io.github.yuku1a.advancedautotrain.arrivallist.ScheduledSign;
 import io.github.yuku1a.advancedautotrain.arrivallist.ScheduledSignSet;
@@ -202,7 +202,7 @@ public final class Advancedautotrain extends JavaPlugin {
         // ArrivalList絡みのenable
         signListStore.enable();
         commandRegister(CommandArrivalList.LABEL, new CommandArrivalList(this));
-        getServer().getPluginManager().registerEvents(new CStationLeaveListener(this), this);
+        getServer().getPluginManager().registerEvents(new ArrivalListExecutor(this), this);
 
         // LSpawn絡みのenable
         spawnListStore.enable();

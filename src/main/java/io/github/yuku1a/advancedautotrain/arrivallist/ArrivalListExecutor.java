@@ -7,11 +7,11 @@ import io.github.yuku1a.advancedautotrain.CStationLeaveEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
-public class CStationLeaveListener implements Listener {
+public class ArrivalListExecutor implements Listener {
     private final Advancedautotrain plugin;
     private final ScheduledSignSetStore store;
 
-    public CStationLeaveListener(Advancedautotrain plugin) {
+    public ArrivalListExecutor(Advancedautotrain plugin) {
         this.plugin = plugin;
         this.store = plugin.getSignListStore();
     }

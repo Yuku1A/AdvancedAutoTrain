@@ -58,5 +58,6 @@ public class TrainPresetExecutor implements Listener {
         if (tag != null) {
             prop.setTags(tag.toArray(new String[0]));
         }
+        prop.addTags("AATTrainName:" + trainName);
     }
 }

@@ -11,6 +11,8 @@ import java.util.Map;
 import java.util.NavigableSet;
 import java.util.TreeSet;
 
+import static io.github.yuku1a.advancedautotrain.schedaction.ScheduledActionUtils.*;
+
 /**
  * 予定された複数のアクションを表現します。<br>
  * このクラスは実際にはConfigurationSerializableとしては機能しません。<br>
@@ -36,46 +38,7 @@ public abstract class ScheduledActionSet<T extends ScheduledAction> implements T
         if (!isValid())
             return Long.MAX_VALUE;
 
-        // 要素が0の場合計算をしない
-        if (set.isEmpty())
-            return Long.MAX_VALUE;
-
-        // 時刻と周期の取得
-        var currentTime = timer.currentTime();
-        var interval = timer.getInterval();
-
-        // 変数を置いとく
-        long remain;
-
-        if (set.first().equals(nextAction)) {
-            // 最初のタスクが選択されている
-            // つまり最後のタスクを通過している状態
-            if (set.size() == 1) {
-                // 1個だと猶予がないとスキップされてしまう
-                if (set.last().getScheduletime() < currentTime - 1500) {
-                    // タスクが実行されてから終わりまでの間
-                    remain = passedTime(interval, currentTime);
-                } else {
-                    // 0からタスクまでの間
-                    remain = normalTime(currentTime);
-                }
-            } else {
-                // 2個以上あってここに来た場合適切にforwardされているので
-                // 普通に判定できる
-                if (set.last().getScheduletime() < currentTime) {
-                    // 最後のタスクから終わりまでの間
-                    remain = passedTime(interval, currentTime);
-                } else {
-                    // 0から最初のタスクまでの間
-                    remain = normalTime(currentTime);
-                }
-            }
-        } else {
-            // 普通の状態
-            // 普通に計算する
-            // 周期の予定時刻との差を計算
-            remain = normalTime(currentTime);
-        }
+        final long remain = calculaateRemaining(set, nextAction, timer);
 
         // 猶予があるならそのまま返す
         if (remain > 0)
@@ -86,18 +49,6 @@ public abstract class ScheduledActionSet<T extends ScheduledAction> implements T
         // 1.5秒以上遅れている場合はなかったことにして次のアクションのremainingを返す
         forward();
         return remaining();
-    }
-
-    // 最後のタスクを通過した場合
-    // 周期の残り時間+最初のタスクの予定時刻
-    private long passedTime(long interval, long currentTime) {
-        return (interval - currentTime) + nextAction.getScheduletime();
-    }
-
-    // 普通に計算する
-    // 周期の予定時刻との差を計算
-    private long normalTime(long currentTime) {
-        return nextAction.getScheduletime() - currentTime;
     }
 
     /**
@@ -114,17 +65,7 @@ public abstract class ScheduledActionSet<T extends ScheduledAction> implements T
         if (!isValid())
             return;
 
-        if (set.isEmpty())
-            return;
-
-        // nextActionがセットの最後だったら最初に戻る
-        if (set.last().getScheduletime() == nextAction.getScheduletime()) {
-            nextAction = as(set.first());
-            return;
-        }
-
-        // そうでないなら今のnextActionの一つ次をnextActionへ
-        nextAction = as(set.higher(nextAction));
+        nextAction = as(findNextActionAfter(set, nextAction));
     }
 
     /**
@@ -139,21 +80,7 @@ public abstract class ScheduledActionSet<T extends ScheduledAction> implements T
         if (!isValid())
             return;
 
-        // 中身がなければ計算のしようがない
-        if (set.isEmpty())
-            return;
-
-        // currentTimeを取得
-        var currentTime = timer.currentTime();
-
-        // セットの最後の時間より後ろだったら最初のオブジェクトをセットする
-        if (set.last().getScheduletime() <= currentTime) {
-            nextAction = as(set.first());
-            return;
-        }
-
-        // そうでないなら現在時刻の次にあるオブジェクトをセット
-        nextAction = as(set.higher(new ScheduledAction(currentTime)));
+        nextAction = as(findNextActionForCurrentTime(set, timer));
     }
 
     /**

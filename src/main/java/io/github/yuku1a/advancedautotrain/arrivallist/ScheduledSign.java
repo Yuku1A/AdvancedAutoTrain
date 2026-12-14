@@ -32,17 +32,7 @@ public class ScheduledSign extends ScheduledAction implements ConfigurationSeria
      * @param trainDescription 列車の説明
      */
     public ScheduledSign(long scheduletime, String trainName, String trainDescription) {
-        this(scheduletime, trainName, trainDescription, null);
-    }
-
-    /**
-     * @param scheduletime アクションの予定時刻
-     * @param trainName 列車の名前
-     * @param trainDescription 列車の説明
-     * @param trainInternalName 列車のAATの他の機能(TrainPresetなど)での設定名
-     */
-    public ScheduledSign(long scheduletime, String trainName, String trainDescription, String trainInternalName) {
-        this(scheduletime, trainName, trainDescription, trainInternalName, -1);
+        this(scheduletime, trainName, trainDescription, null, -1);
     }
 
     /**

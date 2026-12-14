@@ -43,11 +43,24 @@ public class ScheduledSign extends ScheduledAction implements ConfigurationSeria
      * @param trainRecordIndex TrainRecordでのインデックス
      */
     public ScheduledSign(long scheduletime, String trainName, String trainDescription, String trainInternalName, int trainRecordIndex) {
+        this(scheduletime, trainName, trainDescription, trainInternalName, trainRecordIndex, 0);
+    }
+
+    /**
+     * @param scheduletime アクションの予定時刻
+     * @param trainName 列車の名前
+     * @param trainDescription 列車の説明
+     * @param trainInternalName 列車のAATの他の機能(TrainPresetなど)での設定名
+     * @param trainRecordIndex TrainRecordでのインデックス
+     * @param secondsOffset TrainRecordに対する記録のオフセット
+     */
+    public ScheduledSign(long scheduletime, String trainName, String trainDescription, String trainInternalName, int trainRecordIndex, long secondsOffset) {
         super(scheduletime);
         this.trainName = trainName;
         this.trainDescription = trainDescription;
         this.trainInternalName = trainInternalName;
         this.trainRecordIndex = trainRecordIndex;
+        this.secondsOffset = secondsOffset;
     }
 
     /**
@@ -78,6 +91,13 @@ public class ScheduledSign extends ScheduledAction implements ConfigurationSeria
     public int getTrainRecordIndex() { return trainRecordIndex; }
     private final int trainRecordIndex;
 
+    /**
+     * TrainRecordに対するオフセット(整数秒単位)
+     * @return TrainRecordに対するオフセット
+     */
+    public long getSecondsOffset() { return secondsOffset; }
+    private final long secondsOffset;
+
     public static ScheduledSign deserialize(Map<String, Object> map) {
         var time = Long.parseLong((String) map.get("time"));
         var name = (String) map.get("name");
@@ -85,7 +105,9 @@ public class ScheduledSign extends ScheduledAction implements ConfigurationSeria
         var internalname = (String) map.get("internalname");
         final var trainRecordIndexObj = map.get("trainRecordIndex");
         final var trainRecordIndex = (trainRecordIndexObj != null) ? (int) trainRecordIndexObj : -1;
-        return new ScheduledSign(time, name, desc, internalname, trainRecordIndex);
+        final var secondsOffsetObj = map.get("secondsOffset");
+        final var secondsOffset = (secondsOffsetObj != null) ? Long.parseLong((String) secondsOffsetObj) : 0;
+        return new ScheduledSign(time, name, desc, internalname, trainRecordIndex, secondsOffset);
     }
 
     @Override
@@ -96,6 +118,7 @@ public class ScheduledSign extends ScheduledAction implements ConfigurationSeria
         map.put("time", String.valueOf(getScheduletime()));
         map.put("internalname", trainInternalName);
         map.put("trainRecordIndex", trainRecordIndex);
+        map.put("secondsOffset", String.valueOf(secondsOffset));
         return map;
     }
 }

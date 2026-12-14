@@ -87,7 +87,7 @@ public class CommandTrainArrivalSign implements CommandExecutor, TabCompleter {
                 var internalname = train.lSpawn().getSpawnTrainName();
 
                 // 登録
-                station.arrivalList().add(new ScheduledSign(arrivetime, displayname, traindescription, internalname, station.trainRecordIndex()));
+                station.arrivalList().add(new ScheduledSign(arrivetime, displayname, traindescription, internalname, station.trainRecordIndex(), offsetsec));
             }
         }
 

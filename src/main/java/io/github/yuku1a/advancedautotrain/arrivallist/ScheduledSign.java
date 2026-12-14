@@ -11,6 +11,14 @@ import java.util.Map;
  */
 public class ScheduledSign extends ScheduledAction implements ConfigurationSerializable {
     /**
+     * 削除用。通常のScheduledSignとして利用しないでください
+     * @param scheduletime アクションの予定時刻
+     */
+    ScheduledSign(long scheduletime) {
+        this(scheduletime, null);
+    }
+
+    /**
      * @param scheduletime アクションの予定時刻
      * @param trainName 列車の名前
      */

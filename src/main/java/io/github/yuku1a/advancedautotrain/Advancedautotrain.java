@@ -1,6 +1,7 @@
 package io.github.yuku1a.advancedautotrain;
 
 import io.github.yuku1a.advancedautotrain.arrivallist.ArrivalListExecutor;
+import io.github.yuku1a.advancedautotrain.arrivallist.ArrivalListStateResolver;
 import io.github.yuku1a.advancedautotrain.arrivallist.CommandArrivalList;
 import io.github.yuku1a.advancedautotrain.arrivallist.ScheduledSign;
 import io.github.yuku1a.advancedautotrain.arrivallist.ScheduledSignSet;
@@ -95,6 +96,10 @@ public final class Advancedautotrain extends JavaPlugin {
     private ScheduledSignSetStore signListStore;
     public  ScheduledSignSetStore getSignListStore(){
         return signListStore;
+    }
+    private ArrivalListStateResolver arrivalListStateResolver;
+    public ArrivalListStateResolver getArrivalListStateResolver() {
+        return arrivalListStateResolver;
     }
 
     // TrainPreset関連
@@ -201,6 +206,7 @@ public final class Advancedautotrain extends JavaPlugin {
 
         // ArrivalList絡みのenable
         signListStore.enable();
+        arrivalListStateResolver = new ArrivalListStateResolver(this);
         commandRegister(CommandArrivalList.LABEL, new CommandArrivalList(this));
         getServer().getPluginManager().registerEvents(new ArrivalListExecutor(this), this);
 

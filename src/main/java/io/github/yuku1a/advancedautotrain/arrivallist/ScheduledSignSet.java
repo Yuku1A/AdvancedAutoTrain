@@ -72,6 +72,12 @@ public class ScheduledSignSet implements TimerListener, ConfigurationSerializabl
         if (!isValid())
             return Long.MAX_VALUE;
 
+        if (nextAction == null)
+            return Long.MAX_VALUE;
+
+        if (resolvedNextActionTime != Long.MAX_VALUE)
+            return Math.max(0, resolvedNextActionTime - System.currentTimeMillis());
+
         final long remain = calculaateRemaining(set, nextAction, timer);
 
         // 猶予があるならそのまま返す
@@ -93,6 +99,7 @@ public class ScheduledSignSet implements TimerListener, ConfigurationSerializabl
         if (!isValid())
             return;
 
+        resolvedNextActionTime = Long.MAX_VALUE;
         nextAction = as(findNextActionAfter(set, nextAction));
     }
 
@@ -104,6 +111,7 @@ public class ScheduledSignSet implements TimerListener, ConfigurationSerializabl
         if (!isValid())
             return;
 
+        resolvedNextActionTime = Long.MAX_VALUE;
         nextAction = as(findNextActionForCurrentTime(set, timer));
     }
 
@@ -126,6 +134,7 @@ public class ScheduledSignSet implements TimerListener, ConfigurationSerializabl
             return;
 
         paused = true;
+        resolvedNextActionTime = Long.MAX_VALUE;
         nextAction = null;
     }
 
@@ -190,6 +199,17 @@ public class ScheduledSignSet implements TimerListener, ConfigurationSerializabl
         return nextAction;
     }
     private ScheduledSign nextAction = null;
+
+    /**
+     * Resolverが周期をまたいだ次の発生回を設定します。
+     * @param nextAction 次のScheduledSign
+     * @param occurrenceTime 次の発生時刻(エポックミリ秒)
+     */
+    public void setResolvedNextAction(ScheduledSign nextAction, long occurrenceTime) {
+        this.nextAction = nextAction;
+        this.resolvedNextActionTime = nextAction == null ? Long.MAX_VALUE : occurrenceTime;
+    }
+    private long resolvedNextActionTime = Long.MAX_VALUE;
 
     /**
      * このセットが基準としているタイマーを取得します。

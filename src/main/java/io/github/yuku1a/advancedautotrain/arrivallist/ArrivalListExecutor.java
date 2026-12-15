@@ -1,19 +1,21 @@
 package io.github.yuku1a.advancedautotrain.arrivallist;
 
-import com.bergerkiller.bukkit.sl.API.Variables;
-import com.bergerkiller.bukkit.tc.ArrivalSigns;
 import io.github.yuku1a.advancedautotrain.Advancedautotrain;
 import io.github.yuku1a.advancedautotrain.CStationLeaveEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
+import static io.github.yuku1a.advancedautotrain.arrivallist.ArrivalListUpdater.updateArrivalSign;
+
 public class ArrivalListExecutor implements Listener {
     private final Advancedautotrain plugin;
     private final ScheduledSignSetStore store;
+    private final ArrivalListStateResolver stateResolver;
 
     public ArrivalListExecutor(Advancedautotrain plugin) {
         this.plugin = plugin;
         this.store = plugin.getSignListStore();
+        this.stateResolver = plugin.getArrivalListStateResolver();
     }
 
     @EventHandler
@@ -37,38 +39,7 @@ public class ArrivalListExecutor implements Listener {
             return;
         }
 
-        // 空じゃないかどうか確認
-        if (set.getNextAction() == null)
-            return;
-
-        // MAX_VALUEの場合はなにかがおかしいので処理しない
-        if (set.remaining() == Long.MAX_VALUE)
-            return;
-
-        // 現在時刻の次の項目を計算
-        set.reCalculate();
-
-        // こいつがあれば動かせるらしい
-        var timesign = ArrivalSigns.getTimer(name);
-
-        timesign.duration = set.remaining();
-        timesign.trigger();
-        timesign.update();
-
-        // Variableを取る
-        var variablename = Variables.get(name + "N");
-        if (variablename == null)
-            return;
-
-        var variabledesc = Variables.get(name + "D");
-        if (variabledesc == null)
-            return;
-
-        // 設定
-        variablename.set(set.getNextAction().getTrainName());
-        variabledesc.set(set.getNextAction().getTrainDescription());
-
-        // おわり
+        updateArrivalSign(name, set, stateResolver);
     }
 
     private void record(ScheduledSignSet set, CStationLeaveEvent event) {

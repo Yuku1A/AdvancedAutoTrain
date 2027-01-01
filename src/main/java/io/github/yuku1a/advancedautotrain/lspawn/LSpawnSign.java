@@ -76,7 +76,8 @@ public class LSpawnSign {
         if (trainPreset == null) {
             savedTrainName = spawnTrainName;
         } else {
-            savedTrainName = trainPreset.getSavedTrainName();
+            final var origSavedTrainName = trainPreset.getSavedTrainName();
+            savedTrainName = origSavedTrainName != null ? origSavedTrainName : spawnTrainName;
         }
 
         // ロードされているのでここでFakeSignを作る

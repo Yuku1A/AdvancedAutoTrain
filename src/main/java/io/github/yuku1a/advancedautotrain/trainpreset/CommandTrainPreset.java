@@ -49,7 +49,7 @@ public class CommandTrainPreset implements CommandExecutor, TabCompleter {
                           String pageIndex, int maxPage) {
         // UI
         sender.sendMessage("----- TrainPreset List Page " + pageIndex + " of " + maxPage + " -----");
-        sender.sendMessage("(trainname) (cstationlist) (route) (tag)");
+        sender.sendMessage("(trainname) (cstationlist) (route) (savedtrainname) (tag)");
 
         // 情報を表示
         list.forEach((e) -> itemView(sender, e.getKey(), e.getValue()));
@@ -76,6 +76,7 @@ public class CommandTrainPreset implements CommandExecutor, TabCompleter {
             key + " | " +
             preset.getCstationListName() + " | " +
             preset.getRouteName() + " | " +
+            preset.getSavedTrainName() + " | " +
             tags
         );
     }
@@ -137,7 +138,7 @@ public class CommandTrainPreset implements CommandExecutor, TabCompleter {
     private void add(CommandSender sender, String[] args) {
         // コマンド指定で1、タグを無制限に受け付けるので無限
         if (args.length == 1) {
-            commandsHelp(sender, "add <trainname> [cstationlist] [route] [tags...]");
+            commandsHelp(sender, "add <trainname> [cstationlist] [route] [savedtrainname] [tags...]");
             return;
         }
 
@@ -156,20 +157,26 @@ public class CommandTrainPreset implements CommandExecutor, TabCompleter {
             route = args[3];
         else
             route = null;
+        // savedTrainName
+        String savedTrainName;
+        if (args.length >= 5)
+            savedTrainName = args[4];
+        else
+            savedTrainName = null;
         // Tags
         List<String> tags;
-        if (args.length >= 5)
-            tags = Arrays.asList(Arrays.copyOfRange(args, 4, args.length));
+        if (args.length >= 6)
+            tags = Arrays.asList(Arrays.copyOfRange(args, 5, args.length));
         else
             tags = null;
 
         // 生成して登録
-        var preset = new TrainPreset(trainname, cstationlist, route, tags, trainname);
+        var preset = new TrainPreset(trainname, cstationlist, route, tags, savedTrainName);
         store.put(trainname, preset);
 
         // おわり
         sender.sendMessage("プリセットの登録に成功しました。");
-        sender.sendMessage("(trainname) (cstationlist) (route) (tag)");
+        sender.sendMessage("(trainname) (cstationlist) (route) (savedtrainname) (tag)");
         itemView(sender, trainname, preset);
     }
 

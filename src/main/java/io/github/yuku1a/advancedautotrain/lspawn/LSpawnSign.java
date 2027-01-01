@@ -7,6 +7,7 @@ import com.bergerkiller.bukkit.tc.signactions.SignActionType;
 import com.bergerkiller.bukkit.tc.signactions.spawner.SpawnSignManager;
 import io.github.yuku1a.advancedautotrain.Advancedautotrain;
 import io.github.yuku1a.advancedautotrain.TrackedFakeSignimpl;
+import io.github.yuku1a.advancedautotrain.namedtrain.NamedTrainSpawnEvent;
 
 public class LSpawnSign {
     private final Advancedautotrain plugin;
@@ -89,7 +90,14 @@ public class LSpawnSign {
         // 実行
         var event = fakesign.createEvent(SignActionType.REDSTONE_ON);
         var spawnSign = plugin.getTrainCarts().getSpawnSignManager().create(event);
-        spawnSign.spawn(event);
+        final var spawnedTrain = plugin.getLSpawnSignManager().captureSpawn(() -> spawnSign.spawn(event));
+        if (spawnedTrain == null) {
+            plugin.getLogger().warning("LSpawn did not capture a spawned train for " + spawnTrainName);
+        } else {
+            plugin.getServer().getPluginManager().callEvent(
+                new NamedTrainSpawnEvent(spawnTrainName, spawnedTrain)
+            );
+        }
         spawnList.forward();
     }
 

@@ -1,23 +1,32 @@
 package io.github.yuku1a.advancedautotrain.lspawn;
 
 import com.bergerkiller.bukkit.common.Task;
+import com.bergerkiller.bukkit.tc.controller.MinecartGroup;
+import com.bergerkiller.bukkit.tc.events.GroupCreateEvent;
 import com.bergerkiller.bukkit.tc.events.SignActionEvent;
 import com.bergerkiller.bukkit.tc.offline.sign.OfflineSign;
 import com.bergerkiller.bukkit.tc.offline.sign.OfflineSignMetadataHandler;
 import com.bergerkiller.bukkit.tc.offline.sign.OfflineSignSide;
 import com.bergerkiller.bukkit.tc.offline.sign.OfflineSignStore;
 import io.github.yuku1a.advancedautotrain.Advancedautotrain;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.logging.Level;
 
-public class LSpawnSignManager {
+public class LSpawnSignManager implements Listener {
     private final Advancedautotrain plugin;
     private final Task task;
     private final Map<OfflineSignSide, LSpawnSign> spawnSignList;
+    private final Deque<SpawnCapture> spawnCaptures = new ArrayDeque<>();
 
     public LSpawnSignManager(Advancedautotrain plugin) {
         this.plugin = plugin;
@@ -64,12 +73,36 @@ public class LSpawnSignManager {
     }
 
     public void enable() {
+        plugin.getServer().getPluginManager().registerEvents(this, plugin);
         this.task.start(10, 10);
     }
 
     public void disable() {
+        HandlerList.unregisterAll(this);
         this.plugin.getTrainCarts().getOfflineSigns().unregisterHandler(LSpawnSignMetadata.class);
         this.task.stop();
+    }
+
+    /**
+     * スポーン処理中に作られた列車を、その呼び出しに対応付けて取得します。
+     */
+    public MinecartGroup captureSpawn(Runnable spawnAction) {
+        SpawnCapture capture = new SpawnCapture();
+        spawnCaptures.push(capture);
+        try {
+            spawnAction.run();
+            return capture.train;
+        } finally {
+            if (spawnCaptures.pop() != capture)
+                plugin.getLogger().log(Level.INFO, "LSpawn spawn capture stack is corrupted");
+        }
+    }
+
+    @EventHandler
+    public void onGroupCreate(GroupCreateEvent event) {
+        SpawnCapture capture = spawnCaptures.peek();
+        if (capture != null && capture.train == null)
+            capture.train = event.getGroup();
     }
 
     public boolean register(SignActionEvent event) {
@@ -115,5 +148,9 @@ public class LSpawnSignManager {
                 }
             }
         };
+    }
+
+    private static final class SpawnCapture {
+        private MinecartGroup train;
     }
 }
